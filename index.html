@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tienda de Trajes para Mascotas</title>
+<style>
+  :root {
+    --color-fondo: #000000;
+    --color-cream: #f8f4e9;
+    --color-marron-claro: #ab8775;
+    --color-marron-medio: #6b4f37;
+    --color-cafe-oscuro: #432c1a;
+    --color-error: #dc3545;
+
+  }
+  body {
+    background-color: var(--color-fondo);
+    background-image:
+      radial-gradient(rgba(255, 255, 255, 0.1) 2px, transparent 2px),
+      radial-gradient(rgba(255, 255, 255, 0.1) 2px, transparent 2px);
+    background-position: 0 0, 20px 20px;
+    background-size: 40px 40px;
+    color: var(--color-cream);
+    font-family: 'Segoe UI', Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  header img {
+    width: 400px;
+    height: auto;
+  }
+  h1 {
+    margin-bottom: 25px;
+    color: var(--color-cream);
+    text-shadow: 0 0 8px var(--color-cafe-oscuro);
+  }
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .productos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    justify-content: center;
+    margin-bottom: 40px;
+  }
+  .card-producto {
+    background: var(--color-cream);
+    color: var(--color-cafe-oscuro);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    border-radius: 18px;
+    width: 260px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 15px;
+    cursor: pointer;
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .card-producto:hover {
+    transform: scale(1.07);
+    box-shadow: 0 12px 30px var(--color-marron-medio);
+  }
+  .card-producto img {
+    width: 200px;
+    height: 170;
+    object-fit: contain;
+    border-radius: 16px;
+    margin-bottom: 13px;
+    transition: transform 0.35s;
+  }
+  .card-producto img:hover {
+    transform: scale(1.1);
+  }
+  .boton-agregar {
+    background: var(--color-marron-medio);
+    color: var(--color-cream);
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    margin-top: 15px;
+    font-weight: bold;
+    font-size: 1em;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    width: 100%;
+  }
+  .boton-agregar:hover {
+    background: var(--color-cafe-oscuro);
+  }
+  #carrito {
+    border-top: 2px solid var(--color-marron-claro);
+    padding-top: 15px;
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+    background: var(--color-cream);
+    border-radius: 8px;
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.2);
+    color: var(--color-cafe-oscuro);
+    margin-bottom: 60px;
+  }
+  #carrito h2 {
+    text-align: center;
+    margin-bottom: 15px;
+  }
+  #lista-carrito {
+    list-style: none;
+    padding-left: 0;
+    margin: 0;
+  }
+  #lista-carrito li {
+    border-bottom: 1px solid #ddd;
+    padding: 8px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  #lista-carrito li span {
+    flex: 1;
+    margin: 0 10px;
+  }
+  #lista-carrito button, #vaciar-carrito {
+    background: #dc3545;
+    border: none;
+    color: white;
+    padding: 6px 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s;
+  }
+  #lista-carrito button:hover, #vaciar-carrito:hover {
+    background: #c82333;
+  }
+  .cantidad-control {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .cantidad-control button {
+    background: var(--color-marron-medio);
+    color: var(--color-cream);
+    border: none;
+    border-radius: 4px;
+    padding: 3px 10px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s ease;
+  }
+  .cantidad-control button:hover {
+    background: var(--color-cafe-oscuro);
+  }
+  #btnPagar {
+    background: var(--color-marron-medio);
+    color: var(--color-cream);
+    border: none;
+    padding: 15px 30px;
+    font-size: 1.2em;
+    font-weight: bold;
+    border-radius: 12px;
+    cursor: pointer;
+    display: block;
+    margin: 30px auto 0;
+    transition: background 0.3s ease;
+    width: 200px;
+  }
+  #btnPagar:hover {
+    background: var(--color-cafe-oscuro);
+  }
+  /* Modal */
+  .modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0; top: 0;
+    width: 100vw; height: 100vh;
+    background: rgba(0,0,0,0.7);
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+  }
+  .modal.active {
+    display: flex;
+  }
+  .modal-content {
+    background: var(--color-cream);
+    color: var(--color-cafe-oscuro);
+    max-width: 500px;
+    width: 100%;
+    border-radius: 16px;
+    padding: 25px 30px;
+    position: relative;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+  }
+  .modal-content h3 {
+    margin-top: 0;
+    text-align: center;
+  }
+  .modal-content label {
+    display: block;
+    margin: 10px 0 5px 0;
+    font-weight: bold;
+  }
+  .modal-content input,
+  .modal-content textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #aaa;
+    font-size: 1em;
+    box-sizing: border-box;
+  }
+  .modal-content textarea {
+    resize: vertical;
+  }
+  .modal-content button {
+    margin-top: 20px;
+    background: var(--color-marron-medio);
+    border: none;
+    padding: 12px 22px;
+    color: var(--color-cream);
+    font-weight: bold;
+    cursor: pointer;
+    border-radius: 10px;
+    width: 100%;
+    font-size: 1em;
+    transition: background 0.3s ease;
+  }
+  .modal-content button:hover {
+    background: var(--color-cafe-oscuro);
+  }
+  .close-modal {
+    position: absolute;
+    right: 20px;
+    top: 15px;
+    font-size: 1.6em;
+    font-weight: bold;
+    cursor: pointer;
+    color: var(--color-marron-medio);
+  }
+  #card-element {
+    margin-top: 12px;
+  }
+  #card-errors {
+    color: var(--color-error);
+    margin-top: 12px;
+    min-height: 20px;
+  }
+  footer {
+    margin-top: 45px;
+    padding: 15px;
+    text-align: center;
+    background-color: var(--color-marron-claro);
+    color: var(--color-cream);
+    border-radius: 8px;
+    font-size: 0.9em;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+  }
+</style>
+</head>
+<body>
+<header><img src="sniffa.png" alt="Logo Sniffa" /> </header>
+<div class="container">
+  <div style="text-align: center;">
+  <h1>Trajes Personalizados para Mascotas</h1>
+  </div>
+  <div class="productos" id="productos"></div>
+
+  <div id="carrito">
+    <h2>Carrito de Compras</h2>
+    <ul id="lista-carrito"></ul>
+    <p>Total: $<span id="total">0.00</span></p>
+    <button id="vaciar-carrito">Vaciar carrito</button>
+  </div>
+
+  <button id="btnPagar" disabled>Pagar</button>
+
+  <!-- Modal Personalización -->
+  <div class="modal" id="modalPersonalizacion">
+    <div class="modal-content">
+      <span class="close-modal" id="cerrarModalPersonalizacion">&times;</span>
+      <h3>Personaliza tu Traje</h3>
+      <form id="formPersonalizacion">
+        <label for="nombreMascota">Nombre de la mascota *</label>
+        <input type="text" id="nombreMascota" name="nombreMascota" required minlength="1" />
+
+        <label for="razaMascota">Raza *</label>
+        <input type="text" id="razaMascota" name="razaMascota" required minlength="1" />
+
+        <label for="edadMascota">Edad *</label>
+        <input type="number" id="edadMascota" name="edadMascota" min="0" required />
+
+        <label for="datosMedicos">Datos médicos / Tratamiento especial</label>
+        <textarea id="datosMedicos" name="datosMedicos" rows="3" placeholder="Opcional"></textarea>
+
+        <label for="fotoMascota">Fotografía (opcional)</label>
+        <input type="file" id="fotoMascota" name="fotoMascota" accept="image/*" />
+
+        <button type="submit">Confirmar Personalización y Continuar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Pago -->
+  <div class="modal" id="modalPago">
+    <div class="modal-content">
+      <span class="close-modal" id="cerrarModalPago">&times;</span>
+      <h3>Formulario de Pago</h3>
+      <form id="formPago" novalidate>
+          <label for="nombre">Nombre completo *</label>
+          <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required minlength="3"/>
+          <div class="error" id="error-nombre" style="color:red;"></div>
+
+          <label for="correo">Correo electrónico *</label>
+          <input type="email" id="correo" name="correo" placeholder="correo@ejemplo.com" required />
+          <div class="error" id="error-correo" style="color:red;"></div>
+
+          <label for="card-element">Tarjeta de débito/crédito *</label>
+          <div id="card-element"></div>
+          <div id="card-errors" role="alert"></div>
+
+          <button type="submit">Realizar Pago</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<footer>
+  &copy; 2025 Trajes Sniffa para Mascotas. Todos los derechos reservados.
+</footer>
+
+<script src="https://js.stripe.com/v3/"></script>
+<script>
+  // Datos productos
+  const productosData = [
+    { id: 1, nombre: 'Traje Invierno', precio: 300, imagen: 'invierno.png' },
+    { id: 2, nombre: 'Traje Verano', precio: 250, imagen: 'verano.png' }
+  ];
+
+  // Variables globales
+  let carrito = JSON.parse(localStorage.getItem('carritoSniffa')) || [];
+  let personalizacion = null;
+
+  // Elementos DOM
+  const productosContainer = document.getElementById('productos');
+  const listaCarrito = document.getElementById('lista-carrito');
+  const totalCarrito = document.getElementById('total');
+  const botonVaciar = document.getElementById('vaciar-carrito');
+  const btnPagar = document.getElementById('btnPagar');
+  const modalPersonalizacion = document.getElementById('modalPersonalizacion');
+  const cerrarModalPersonalizacion = document.getElementById('cerrarModalPersonalizacion');
+  const formPersonalizacion = document.getElementById('formPersonalizacion');
+  const modalPago = document.getElementById('modalPago');
+  const cerrarModalPago = document.getElementById('cerrarModalPago');
+  const formPago = document.getElementById('formPago');
+  const cardErrors = document.getElementById('card-errors');
+
+  // Stripe inicialización
+  const stripe = Stripe('pk_test_51SPA8tK0WcIYMx59pWGNyd80cYUbrkrkpRJUYv0Mm05atTrJ3Hxi7hsEfBym4iGNZgdw9dNZsj0BAlQcgmLM9e6L00gJeYX03t'); // Reemplaza con tu clave pública de Stripe
+  const elements = stripe.elements();
+  const style = {
+    base: {
+      color: '#32325d',
+      fontFamily: '"Segoe UI", Arial, sans-serif',
+      fontSmoothing: 'antialiased',
+      fontSize: '16px',
+      '::placeholder': {
+        color: '#aab7c4'
+      },
+    },
+    invalid: {
+      color: '#dc3545',
+      iconColor: '#dc3545'
+    }
+  };
+  const card = elements.create('card', { style: style });
+  card.mount('#card-element');
+
+  card.on('change', event => {
+    if (event.error) {
+      cardErrors.textContent = event.error.message;
+    } else {
+      cardErrors.textContent = '';
+    }
+  });
+
+  // Funciones carrito y UI
+  function renderizarProductos() {
+    productosContainer.innerHTML = '';
+    productosData.forEach(producto => {
+      const divProducto = document.createElement('div');
+      divProducto.className = 'card-producto';
+      divProducto.innerHTML = `
+        <img src="${producto.imagen}" alt="${producto.nombre}" />
+        <h3>${producto.nombre}</h3>
+        <p><b>$${producto.precio}</b></p>
+        <button class="boton-agregar" onclick="agregarAlCarrito(${producto.id})">Agregar al carrito</button>
+      `;
+      productosContainer.appendChild(divProducto);
+    });
+  }
+
+  function agregarAlCarrito(id) {
+    const producto = carrito.find(item => item.id === id);
+    if (producto) {
+      producto.cantidad++;
+    } else {
+      const prod = productosData.find(p => p.id === id);
+      carrito.push({ ...prod, cantidad: 1 });
+    }
+    guardarCarrito();
+    mostrarCarrito();
+  }
+
+  function mostrarCarrito() {
+    listaCarrito.innerHTML = '';
+    let total = 0;
+    carrito.forEach((item, index) => {
+      const subtotal = item.precio * item.cantidad;
+      total += subtotal;
+      const li = document.createElement('li');
+      li.innerHTML = `
+        <span>${item.nombre}</span>
+        <span>$${item.precio}</span>
+        <div class="cantidad-control">
+          <button onclick="cambiarCantidad(${index}, -1)">-</button>
+          <span>${item.cantidad}</span>
+          <button onclick="cambiarCantidad(${index}, 1)">+</button>
+        </div>
+        <span>$${subtotal}</span>
+        <button onclick="quitarDelCarrito(${index})">X</button>
+      `;
+      listaCarrito.appendChild(li);
+    });
+    totalCarrito.textContent = total.toFixed(2);
+    btnPagar.disabled = carrito.length === 0;
+  }
+
+  function cambiarCantidad(index, cambio) {
+    carrito[index].cantidad += cambio;
+    if (carrito[index].cantidad <= 0) {
+      carrito.splice(index, 1);
+    }
+    guardarCarrito();
+    mostrarCarrito();
+  }
+
+  function quitarDelCarrito(index) {
+    carrito.splice(index, 1);
+    guardarCarrito();
+    mostrarCarrito();
+  }
+
+  function vaciarCarrito() {
+    carrito = [];
+    personalizacion = null;
+    guardarCarrito();
+    mostrarCarrito();
+    cerrarModalPago.click();
+    cerrarModalPersonalizacion.click();
+  }
+
+  function guardarCarrito() {
+    localStorage.setItem('carritoSniffa', JSON.stringify(carrito));
+  }
+
+  botonVaciar.addEventListener('click', vaciarCarrito);
+
+  btnPagar.addEventListener('click', () => {
+    if (carrito.length === 0) {
+      alert('El carrito está vacío.');
+      return;
+    }
+    modalPersonalizacion.classList.add('active');
+  });
+
+  cerrarModalPersonalizacion.addEventListener('click', () => {
+    modalPersonalizacion.classList.remove('active');
+  });
+
+  formPersonalizacion.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!formPersonalizacion.checkValidity()) {
+      formPersonalizacion.reportValidity();
+      return;
+    }
+    const formData = new FormData(formPersonalizacion);
+    personalizacion = Object.fromEntries(formData.entries());
+    modalPersonalizacion.classList.remove('active');
+    modalPago.classList.add('active');
+  });
+
+  cerrarModalPago.addEventListener('click', () => {
+    modalPago.classList.remove('active');
+  });
+
+  formPago.addEventListener('submit', async e => {
+    e.preventDefault();
+    // Validación simple de nombre y correo
+    const nombre = formPago.nombre.value.trim();
+    const correo = formPago.correo.value.trim();
+    if (nombre.length < 3) {
+      alert('Por favor ingresa tu nombre completo.');
+      return;
+    }
+    if (!/^\S+@\S+\.\S+$/.test(correo)) {
+      alert('Correo electrónico no válido.');
+      return;
+    }
+    const {error, paymentMethod} = await stripe.createPaymentMethod({
+      type: 'card',
+      card: card,
+      billing_details: {
+        name: nombre,
+        email: correo,
+      },
+    });
+
+    if (error) {
+      cardErrors.textContent = error.message;
+      return;
+    }
+
+    // Aquí normalmente enviarías paymentMethod.id y otros datos a tu backend para confirmar el pago
+    alert(`Pago simulado aprobado. ¡Gracias por tu compra, ${nombre}!\n\nPersonalización:\n` + JSON.stringify(personalizacion, null, 2));
+    modalPago.classList.remove('active');
+    vaciarCarrito();
+  });
+
+  // Inicializar
+  renderizarProductos();
+  mostrarCarrito();
+</script>
+</body>
+</html>
